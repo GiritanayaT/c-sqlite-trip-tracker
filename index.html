@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Travel Journal & Trip Log</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, #cfe0f2 0%, #dfeaf6 52%, #e8eff5 75%, #efe3cf 100%);
+      color: #243447;
+      display: flex;
+      justify-content: center;
+      padding: 52px 16px 140px;
+      min-height: 100vh;
+      box-sizing: border-box;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .scenery {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      background: rgba(252, 253, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 26px;
+      box-shadow: 0 18px 45px rgba(36, 52, 71, 0.10), 0 2px 8px rgba(36, 52, 71, 0.04);
+      max-width: 640px;
+      width: 100%;
+      padding: 36px 34px;
+      height: fit-content;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      text-align: center;
+      margin: 0 0 4px;
+      font-size: 2.45rem;
+      font-weight: 700;
+      color: #1f3247;
+      letter-spacing: -0.3px;
+    }
+
+    .subtitle {
+      text-align: center;
+      margin-bottom: 28px;
+      color: #5b728a;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    input, select, textarea {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      padding: 12px 15px;
+      border: 1.5px solid #cbd9e8;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #243447;
+      font-size: 0.93rem;
+      outline: none;
+      transition: all 0.18s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #3d6b99;
+      box-shadow: 0 0 0 3px rgba(61, 107, 153, 0.12);
+      background: #ffffff;
+    }
+
+    textarea {
+      grid-column: span 2;
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #3c6997 0%, #2c527a 100%);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(44, 82, 122, 0.22);
+      transition: transform 0.12s ease, box-shadow 0.18s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(44, 82, 122, 0.28);
+    }
+
+    .primary-btn:active {
+      transform: translateY(1px);
+    }
+
+    .trip-list {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .trip-item {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #d4e1ef;
+      border-left: 4px solid #4878a8;
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 4px 14px rgba(36, 52, 71, 0.04);
+    }
+
+    .trip-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: #1f3247;
+      font-size: 1.06rem;
+    }
+
+    .trip-date {
+      font-size: 0.83rem;
+      color: #667d96;
+      margin: 3px 0 8px;
+      font-weight: 500;
+    }
+
+    .trip-notes {
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: #34475b;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      justify-content: flex-end;
+    }
+
+    .mini-btn {
+      padding: 5px 13px;
+      border-radius: 9px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #c3d4e6;
+      background: #f4f8fc;
+      color: #325578;
+      transition: background 0.15s;
+    }
+
+    .mini-btn:hover { background: #e3eef9; }
+    .delete-btn { color: #b54545; border-color: #e6c6c6; background: #fdf6f6; }
+    .delete-btn:hover { background: #f9e6e6; }
+  </style>
+</head>
+<body>
+
+  <svg class="scenery" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" xmlns="http://w3.org">
+    <g fill="#ffffff" opacity="0.65">
+      <circle cx="190" cy="150" r="42" />
+      <circle cx="235" cy="142" r="52" />
+      <circle cx="282" cy="152" r="38" />
+      <rect x="185" y="150" width="102" height="42" rx="20" />
+    </g>
+
+    <g fill="#ffffff" opacity="0.58">
+      <circle cx="1150" cy="210" r="38" />
+      <circle cx="1192" cy="198" r="50" />
+      <circle cx="1238" cy="208" r="40" />
+      <circle cx="1272" cy="218" r="28" />
+      <rect x="1145" y="210" width="132" height="38" rx="19" />
+    </g>
+
+    <path fill="#a9c6e2" opacity="0.6" d="M0,715 C280,685 520,745 820,715 C1100,685 1290,725 1440,705 L1440,900 L0,900 Z" />
+    <path fill="#c8ddf0" opacity="0.85" d="M0,755 C320,785 640,725 980,760 C1200,780 1340,750 1440,760 L1440,900 L0,900 Z" />
+    <path fill="#f7fafe" opacity="0.75" d="M0,788 C360,765 720,810 1080,782 C1260,768 1360,785 1440,780 L1440,900 L0,900 Z" />
+    <path fill="#eadbc5" d="M0,802 C380,780 740,822 1100,795 C1270,782 1370,798 1440,792 L1440,900 L0,900 Z" />
+    <path fill="#e2cfb4" opacity="0.7" d="M0,842 C420,825 860,860 1440,835 L1440,900 L0,900 Z" />
+  </svg>
+
+  <div class="card">
+    <h1>Travel Journal & Trip Log</h1>
+    <div class="subtitle">C &amp; SQLite3 Storage Engine</div>
+
+    <div class="form-grid">
+      <input id="dest" placeholder="Destination (e.g., Madrid, Spain or Stockholm, Sweden)" />
+      <input id="date" placeholder="Date (e.g., Dec 2026)" />
+      <select id="rating" style="grid-column: span 2;">
+        <option value="5">★★★★★ — 5/5 Unforgettable</option>
+        <option value="4">★★★★☆ — 4/5 Great trip</option>
+        <option value="3">★★★☆☆ — 3/5 Good experience</option>
+        <option value="2">★★☆☆☆ — 2/5 Okay</option>
+        <option value="1">★☆☆☆☆ — 1/5 Would skip</option>
+      </select>
+      <textarea id="highlights" placeholder="Places visited, things you did, coastal spots, food..."></textarea>
+    </div>
+    <button class="primary-btn" id="submit-btn" onclick="saveTrip()">Log New Trip Memory</button>
+
+    <div class="trip-list" id="trips"></div>
+  </div>
+
+  <script>
+    let allTrips = [];
+    let editingId = null;
+
+    function renderTrips(trips) {
+      allTrips = trips;
+      const container = document.getElementById('trips');
+      container.innerHTML = trips.map(t => `
+        <div class="trip-item">
+          <div class="trip-header">
+            <span>${t.destination}</span>
+            <span style="color:#3c6997;">${'★'.repeat(t.rating)}${'☆'.repeat(5 - t.rating)}</span>
+          </div>
+          <div class="trip-date">${t.date}</div>
+          <div class="trip-notes">${t.highlights}</div>
+          <div class="card-actions">
+            <button class="mini-btn" onclick="startEdit(${t.id})">Edit</button>
+            <button class="mini-btn delete-btn" onclick="deleteTrip(${t.id})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadTrips() {
+      const res = await fetch('/api/trips');
+      const trips = await res.json();
+      renderTrips(trips);
+    }
+
+    function startEdit(id) {
+      const trip = allTrips.find(t => t.id === id);
+      if (!trip) return;
+      editingId = id;
+      document.getElementById('dest').value = trip.destination;
+      document.getElementById('date').value = trip.date;
+      document.getElementById('highlights').value = trip.highlights;
+      document.getElementById('rating').value = trip.rating;
+      document.getElementById('submit-btn').textContent = 'Save Updated Trip';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function saveTrip() {
+      const destination = document.getElementById('dest').value.trim();
+      const date = document.getElementById('date').value.trim();
+      const highlights = document.getElementById('highlights').value.trim();
+      const rating = parseInt(document.getElementById('rating').value);
+      if (!destination || !date || !highlights) return alert('Please fill in all fields.');
+
+      if (editingId !== null) {
+        await fetch(`/api/trips/${editingId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ destination, date, highlights, rating })
+        });
+        editingId = null;
+        document.getElementById('submit-btn').textContent = 'Log New Trip Memory';
+      } else {
+        await fetch('/api/trips', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ destination, date, highlights, rating })
+        });
+      }
+
+      document.getElementById('dest').value = '';
+      document.getElementById('date').value = '';
+      document.getElementById('highlights').value = '';
+      loadTrips();
+    }
+
+    async function deleteTrip(id) {
+      await fetch(`/api/trips/${id}`, { method: 'DELETE' });
+      if (editingId === id) {
+        editingId = null;
+        document.getElementById('submit-btn').textContent = 'Log New Trip Memory';
+      }
+      loadTrips();
+    }
+
+    loadTrips();
+  </script>
+</body>
+</html>
